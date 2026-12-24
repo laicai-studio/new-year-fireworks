@@ -1,11 +1,11 @@
 # 零点烟花 · 2027 跨年倒计时 🎆
 
-从 10 数到 1，等江面上的烟花铺满电视屏幕，和家人朋友拍下新年的第一张合影。  
+从 10 数到 1，等江面上的烟花铺满电视屏幕，和家人朋友拍下新年的第一张合影。<br>
 A customizable New Year countdown with fireworks, music and a final frame that stays on screen for photos.
 
-**[🎬 直接拿成片 · 6 款 1080p 视频](https://pan.quark.cn/s/a853aa03da03)　·　[下载完整版网页 ZIP](https://github.com/laicai-studio/new-year-fireworks/archive/refs/heads/main.zip)**
+**[✨ 在线定制 Live Demo](https://laicai-studio.github.io/new-year-fireworks/)　·　[🎬 直接拿成片 · 6 款 1080p 视频](https://pan.quark.cn/s/a853aa03da03)　·　[下载完整版网页 ZIP](https://github.com/laicai-studio/new-year-fireworks/archive/refs/heads/main.zip)**
 
-[![江畔烟花与香槟金 2027，片尾写着「新年快乐」。点击查看六款投屏视频。](./assets/poster.jpg)](https://pan.quark.cn/s/a853aa03da03)
+[![江畔烟花与香槟金 2027，片尾写着「新年快乐」。点击在线定制。](./assets/poster.jpg)](https://laicai-studio.github.io/new-year-fireworks/)
 
 ## 想直接投屏
 
@@ -21,7 +21,7 @@ A customizable New Year countdown with fireworks, music and a final frame that s
 
 ## 想自己设置
 
-下载并解压 ZIP，双击 `index.html`。推荐使用桌面版 Chrome。网页内置音乐、字体和烟花素材，单独保存这一个 HTML 文件也能离线使用。
+直接打开 [在线完整版](https://laicai-studio.github.io/new-year-fireworks/)，也可以下载并解压 ZIP，双击 `index.html`。推荐使用桌面版 Chrome。网页内置音乐、字体和烟花素材，单独保存这一个 HTML 文件也能离线使用。
 
 1. **画面**　选择年份、香槟金或经典翻页、倒计时模式。可从 16 条寄语中选一句，或写下自己的祝福。点「预览片尾动画」看效果。
 2. **时长**　倒计时可设为 1 到 600 秒。烟花时长、年份出场时间也能调整。时钟模式可以设置归零后的停留和间隔。
