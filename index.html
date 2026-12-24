@@ -32,6 +32,12 @@ footer a{color:#c2c7d1}.voices label{margin-top:15px}#msg{position:fixed;z-index
 #wishEditor{margin-top:6px}.wishHelp{font-size:12px;color:var(--dim)}
 #visual .hint{margin-top:10px}#wishList:disabled{color:var(--dim)}
 #visual select{min-width:0}
+#presentHint{text-align:center;font-size:12px;line-height:1.5;margin:6px 0 0;color:var(--dim)}
+#presentHint span:last-child{display:none}
+@media (pointer:coarse),(max-width:480px){
+ #presentHint span:first-child{display:none}
+ #presentHint span:last-child{display:inline}
+}
 #viewer.expanded{position:fixed;inset:0;z-index:50;width:100%;height:100%;background:#000}
 #viewer.wide .viewer{width:100%;height:100%;border-radius:0;background:#000}
 #viewer{outline:none}
@@ -79,7 +85,7 @@ html:fullscreen{overflow:auto}
 <button class="gold" id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出视频</button>
 </div></header>
 <main><div class="left">
-<div id="viewer" tabindex="-1"><div class="viewer"><canvas width="1920" height="1080" id="screen" aria-label="跨年烟花预览，全屏时轻点显示或隐藏控件，空格播放或暂停"></canvas><div id="loading">正在准备夜景和烟花…</div></div>
+<div id="viewer" tabindex="-1"><div class="viewer"><canvas width="1920" height="1080" id="screen" aria-label="跨年烟花预览，待播时轻点开始，放映时轻点显示或隐藏控件"></canvas><div id="loading">正在准备夜景和烟花…</div></div>
 <div class="playbar"><input id="seek" type="range" aria-label="播放进度" min="0" max="22.07" step="0.001" value="0">
 <div class="tools">
 <button class="gold" id="play"><svg viewBox="0 0 24 24"><path id="playicon" fill="currentColor" d="M6 4L20 12L6 20Z"/></svg><span id="playlabel">播放</span></button>
@@ -145,7 +151,8 @@ html:fullscreen{overflow:auto}
 </div>
 <hr>
 <label class="option">播放结束<select id="ending"><option value="stay">停在最后一帧</option><option value="loop">自动重播</option></select></label>
-<button class="gold full" id="present" title="停在第一帧，按空格开始，轻点画面显示控件"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M10 9l5 3-5 3z"/></svg>全屏待播</button>
+<button class="gold full" id="present" aria-describedby="presentHint"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M10 9l5 3-5 3z"/></svg>全屏待播</button>
+<p id="presentHint" class="hint"><span>全屏后按空格或点击画面开始播放</span><span>全屏后轻点画面开始播放</span></p>
 <button class="full" id="arm" title="在所选年份的 1 月 1 日零点完成倒计时，请保持页面可见">按本机时间跨年</button>
 </aside></main>
 <footer><span>1920 × 1080　·　16∶9　·　离线可用</span></footer>
@@ -480,7 +487,9 @@ function controls(){
  $('mute').disabled=!!rec;
  if(!locked){$('lead').disabled=!cfg.title;$('scale').disabled=!cfg.title;$('wish').disabled=!cfg.title;$('wishList').disabled=!cfg.title;$('pace').disabled=!cfg.title;$('tryTitle').disabled=!cfg.title&&!cfg.customMark}
 }
+let awaitingStart=false;
 function stop(){
+ awaitingStart=false;
  clearTimeout(waitTimer);request++;running=false;scheduled=0;bg.pause();fw.pause();stopVoices();controls();
  if(wake){wake.release().catch(()=>{});wake=null}
 }
@@ -588,7 +597,12 @@ all('[data-tab]').forEach(b=>b.onclick=()=>{
 });
 $('tryTitle').onclick=()=>{if(!loaded||rec||scheduled||(!cfg.title&&!cfg.customMark))return;start(Math.max(fireAt(),Math.min(titleAt(),cfg.customMark?total()-3.65:total())-.65))};
 $('reset').onclick=()=>{if(!loaded)return;stop();cfg={...defaults};mute=false;volume();resetUI()};
-$('play').onclick=()=>{hideBar();toggle()};$('replay').onclick=()=>start(0);
+$('play').onclick=()=>{
+ const pausing=running;
+ toggle();
+ if(pausing)revealBar();else hideBar()
+};
+$('replay').onclick=()=>start(0);
 $('mute').onclick=()=>{mute=!mute;volume()};
 $('arm').onclick=()=>scheduled?toggle():start(0,true);
 const seek=$('seek');
@@ -649,6 +663,7 @@ function revealBar(){
 function syncFullscreen(){
  const active=document.fullscreenElement===viewer||viewer.classList.contains('expanded');
  viewer.classList.toggle('wide',active);
+ if(!active)awaitingStart=false;
  full.title=active?'退出全屏':'全屏';
  full.setAttribute('aria-label',full.title);
  fullIcon.setAttribute('d',active?'M9 3V9H3 M15 3V9H21 M21 15H15V21 M9 21V15H3':enterPath);
@@ -668,6 +683,7 @@ full.onclick=wide;
 $('present').onclick=()=>{
  if(!loaded||rec||scheduled)return;
  jump(0);
+ awaitingStart=true;
  wide()
 };
 bar.addEventListener('focusin',revealBar);
@@ -681,7 +697,7 @@ window.addEventListener('pointerup',releaseBar);
 window.addEventListener('pointercancel',releaseBar);
 window.addEventListener('blur',releaseBar);
 can.onclick=()=>{
- if(!viewer.classList.contains('wide')){toggle();return}
+ if(!viewer.classList.contains('wide')||awaitingStart){toggle();return}
  if(viewer.classList.contains('show'))hideBar();else revealBar()
 };
 window.addEventListener('keydown',e=>{

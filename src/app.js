@@ -326,7 +326,9 @@ function controls(){
  $('mute').disabled=!!rec;
  if(!locked){$('lead').disabled=!cfg.title;$('scale').disabled=!cfg.title;$('wish').disabled=!cfg.title;$('wishList').disabled=!cfg.title;$('pace').disabled=!cfg.title;$('tryTitle').disabled=!cfg.title&&!cfg.customMark}
 }
+let awaitingStart=false;
 function stop(){
+ awaitingStart=false;
  clearTimeout(waitTimer);request++;running=false;scheduled=0;bg.pause();fw.pause();stopVoices();controls();
  if(wake){wake.release().catch(()=>{});wake=null}
 }
@@ -434,7 +436,12 @@ all('[data-tab]').forEach(b=>b.onclick=()=>{
 });
 $('tryTitle').onclick=()=>{if(!loaded||rec||scheduled||(!cfg.title&&!cfg.customMark))return;start(Math.max(fireAt(),Math.min(titleAt(),cfg.customMark?total()-3.65:total())-.65))};
 $('reset').onclick=()=>{if(!loaded)return;stop();cfg={...defaults};mute=false;volume();resetUI()};
-$('play').onclick=()=>{hideBar();toggle()};$('replay').onclick=()=>start(0);
+$('play').onclick=()=>{
+ const pausing=running;
+ toggle();
+ if(pausing)revealBar();else hideBar()
+};
+$('replay').onclick=()=>start(0);
 $('mute').onclick=()=>{mute=!mute;volume()};
 $('arm').onclick=()=>scheduled?toggle():start(0,true);
 const seek=$('seek');
@@ -495,6 +502,7 @@ function revealBar(){
 function syncFullscreen(){
  const active=document.fullscreenElement===viewer||viewer.classList.contains('expanded');
  viewer.classList.toggle('wide',active);
+ if(!active)awaitingStart=false;
  full.title=active?'退出全屏':'全屏';
  full.setAttribute('aria-label',full.title);
  fullIcon.setAttribute('d',active?'M9 3V9H3 M15 3V9H21 M21 15H15V21 M9 21V15H3':enterPath);
@@ -514,6 +522,7 @@ full.onclick=wide;
 $('present').onclick=()=>{
  if(!loaded||rec||scheduled)return;
  jump(0);
+ awaitingStart=true;
  wide()
 };
 bar.addEventListener('focusin',revealBar);
@@ -527,7 +536,7 @@ window.addEventListener('pointerup',releaseBar);
 window.addEventListener('pointercancel',releaseBar);
 window.addEventListener('blur',releaseBar);
 can.onclick=()=>{
- if(!viewer.classList.contains('wide')){toggle();return}
+ if(!viewer.classList.contains('wide')||awaitingStart){toggle();return}
  if(viewer.classList.contains('show'))hideBar();else revealBar()
 };
 window.addEventListener('keydown',e=>{
