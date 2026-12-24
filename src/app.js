@@ -479,13 +479,18 @@ editorFull.onclick=async()=>{
 document.addEventListener('fullscreenchange',syncEditor);
 const viewer=$('viewer'), bar=viewer.querySelector('.playbar'), full=$('fullscreen');
 const fullIcon=full.querySelector('path'), enterPath=fullIcon.getAttribute('d');
-let hideTimer, holdingBar=false, shownAt=0;
+let hideTimer, holdingBar=false, shownAt=0, pointerOrigin=null;
+function hideBar(){
+ clearTimeout(hideTimer);
+ viewer.classList.remove('show');
+ pointerOrigin=null
+}
 function revealBar(){
  if(!viewer.classList.contains('wide'))return;
  clearTimeout(hideTimer);
  if(!viewer.classList.contains('show'))shownAt=ms();
- viewer.classList.add('show');
- if(!holdingBar)hideTimer=setTimeout(()=>viewer.classList.remove('show'),2600);
+ viewer.classList.add('show','interacted');
+ if(!holdingBar)hideTimer=setTimeout(hideBar,2000);
 }
 function syncFullscreen(){
  const active=document.fullscreenElement===viewer||viewer.classList.contains('expanded');
@@ -493,8 +498,9 @@ function syncFullscreen(){
  full.title=active?'退出全屏':'全屏';
  full.setAttribute('aria-label',full.title);
  fullIcon.setAttribute('d',active?'M9 3V9H3 M15 3V9H21 M21 15H15V21 M9 21V15H3':enterPath);
- clearTimeout(hideTimer);holdingBar=false;
- if(active)revealBar();else viewer.classList.remove('show');
+ holdingBar=false;
+ viewer.classList.remove('interacted');
+ hideBar();
 }
 function wide(){
  if(document.fullscreenElement===viewer)return document.exitFullscreen();
@@ -507,7 +513,15 @@ function wide(){
 document.addEventListener('fullscreenchange',syncFullscreen);
 full.onclick=wide;
 $('present').onclick=()=>{if(loaded){wide();start(0)}};
-viewer.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')revealBar()});
+viewer.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch'||!viewer.classList.contains('wide'))return;
+ if(!viewer.classList.contains('show')){
+  // Ignore a stationary cursor during the fullscreen transition and small hand tremors.
+  pointerOrigin??={x:e.screenX-e.movementX,y:e.screenY-e.movementY};
+  if(Math.hypot(e.screenX-pointerOrigin.x,e.screenY-pointerOrigin.y)<8)return
+ }
+ revealBar()
+});
 bar.addEventListener('focusin',revealBar);
 bar.addEventListener('pointerdown',()=>{
  if(viewer.classList.contains('wide')){holdingBar=true;revealBar()}
