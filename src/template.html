@@ -34,7 +34,8 @@ footer a{color:#c2c7d1}.voices label{margin-top:15px}#msg{position:fixed;z-index
 #visual select{min-width:0}
 #viewer.expanded{position:fixed;inset:0;z-index:50;width:100%;height:100%;background:#000}
 #viewer.wide .viewer{width:100%;height:100%;border-radius:0;background:#000}
-#viewer.wide:not(.show) canvas{cursor:none}
+#viewer{outline:none}
+#viewer.wide:not(.show),#viewer.wide:not(.show) canvas{cursor:none}
 #viewer.wide .playbar{
  position:absolute;inset:auto 0 0;z-index:1;color:white;
  background:linear-gradient(transparent,#050811b8 45%,#050811ef);
@@ -42,7 +43,6 @@ footer a{color:#c2c7d1}.voices label{margin-top:15px}#msg{position:fixed;z-index
  opacity:0;pointer-events:none
 }
 #viewer:fullscreen:not(.show) .playbar{opacity:0;pointer-events:none}
-#viewer.wide.interacted .playbar{transition:opacity .18s}
 #viewer.wide.show .playbar{opacity:1;pointer-events:auto}
 #viewer.wide #seek{min-height:32px}
 #viewer.wide .tools{margin-top:0}
@@ -63,7 +63,6 @@ footer a{color:#c2c7d1}.voices label{margin-top:15px}#msg{position:fixed;z-index
  #viewer.wide .icon{min-width:32px}
  #viewer.wide .time{font-size:10px}
 }
-@media(prefers-reduced-motion:reduce){#viewer.wide.interacted .playbar{transition:none}}
 #editorFull{display:none}
 #editorFull.editing{display:inline-flex}
 @media(min-width:480px) and (max-width:1120px), (min-width:480px) and (max-height:620px){
@@ -80,7 +79,7 @@ html:fullscreen{overflow:auto}
 <button class="gold" id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出视频</button>
 </div></header>
 <main><div class="left">
-<div id="viewer"><div class="viewer"><canvas width="1920" height="1080" id="screen" aria-label="跨年烟花预览，全屏时轻点可显示播放控制"></canvas><div id="loading">正在准备夜景和烟花…</div></div>
+<div id="viewer" tabindex="-1"><div class="viewer"><canvas width="1920" height="1080" id="screen" aria-label="跨年烟花预览，全屏时轻点显示或隐藏控件，空格播放或暂停"></canvas><div id="loading">正在准备夜景和烟花…</div></div>
 <div class="playbar"><input id="seek" type="range" aria-label="播放进度" min="0" max="22.07" step="0.001" value="0">
 <div class="tools">
 <button class="gold" id="play"><svg viewBox="0 0 24 24"><path id="playicon" fill="currentColor" d="M6 4L20 12L6 20Z"/></svg><span id="playlabel">播放</span></button>
@@ -141,7 +140,7 @@ html:fullscreen{overflow:auto}
 </div>
 <hr>
 <label class="option">播放结束<select id="ending"><option value="stay">停在最后一帧</option><option value="loop">自动重播</option></select></label>
-<button class="gold full" id="present"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M10 9l5 3-5 3z"/></svg>从头全屏播放</button>
+<button class="gold full" id="present" title="停在第一帧，按空格开始，轻点画面显示控件"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M10 9l5 3-5 3z"/></svg>全屏待播</button>
 <button class="full" id="arm" title="在所选年份的 1 月 1 日零点完成倒计时，请保持页面可见">按本机时间跨年</button>
 </aside></main>
 <footer><span>1920 × 1080　·　16∶9　·　离线可用</span></footer>

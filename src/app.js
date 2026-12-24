@@ -356,7 +356,7 @@ function animate(){
  animation=requestAnimationFrame(animate)
 }
 async function start(at=0,armed=false,record=false){
- if(!loaded||rec)return;stop();const mark=request;
+ if(!loaded||rec)return;hideBar();stop();const mark=request;
  modePreview=false;pos=clamp(at,0,total());if(pos>=total())pos=0;
  seekStill(pos);
  try{await audioReady()}catch(e){inform('声音未加载，请用新版 Chrome 打开网页。');return}
@@ -373,7 +373,7 @@ function jump(t){if(!loaded||rec||scheduled)return;stop();modePreview=false;pos=
 function toggle(){
  if(!loaded||rec)return;
  if(scheduled){stop();jump(0);return}
- if(running){stop();status('已暂停，点击画面继续。');return}
+ if(running){stop();status('已暂停。');return}
  start(modePreview||pos>=total()?0:pos)
 }
 function showWishEditor(){
@@ -434,7 +434,7 @@ all('[data-tab]').forEach(b=>b.onclick=()=>{
 });
 $('tryTitle').onclick=()=>{if(!loaded||rec||scheduled||(!cfg.title&&!cfg.customMark))return;start(Math.max(fireAt(),Math.min(titleAt(),cfg.customMark?total()-3.65:total())-.65))};
 $('reset').onclick=()=>{if(!loaded)return;stop();cfg={...defaults};mute=false;volume();resetUI()};
-$('play').onclick=toggle;$('replay').onclick=()=>start(0);
+$('play').onclick=()=>{hideBar();toggle()};$('replay').onclick=()=>start(0);
 $('mute').onclick=()=>{mute=!mute;volume()};
 $('arm').onclick=()=>scheduled?toggle():start(0,true);
 const seek=$('seek');
@@ -479,18 +479,18 @@ editorFull.onclick=async()=>{
 document.addEventListener('fullscreenchange',syncEditor);
 const viewer=$('viewer'), bar=viewer.querySelector('.playbar'), full=$('fullscreen');
 const fullIcon=full.querySelector('path'), enterPath=fullIcon.getAttribute('d');
-let hideTimer, holdingBar=false, shownAt=0, pointerOrigin=null;
+let hideTimer, holdingBar=false;
 function hideBar(){
  clearTimeout(hideTimer);
+ holdingBar=false;
  viewer.classList.remove('show');
- pointerOrigin=null
+ if(viewer.classList.contains('wide')&&bar.contains(document.activeElement))viewer.focus({preventScroll:true})
 }
 function revealBar(){
  if(!viewer.classList.contains('wide'))return;
  clearTimeout(hideTimer);
- if(!viewer.classList.contains('show'))shownAt=ms();
- viewer.classList.add('show','interacted');
- if(!holdingBar)hideTimer=setTimeout(hideBar,2000);
+ viewer.classList.add('show');
+ if(!holdingBar)hideTimer=setTimeout(hideBar,2000)
 }
 function syncFullscreen(){
  const active=document.fullscreenElement===viewer||viewer.classList.contains('expanded');
@@ -498,9 +498,8 @@ function syncFullscreen(){
  full.title=active?'退出全屏':'全屏';
  full.setAttribute('aria-label',full.title);
  fullIcon.setAttribute('d',active?'M9 3V9H3 M15 3V9H21 M21 15H15V21 M9 21V15H3':enterPath);
- holdingBar=false;
- viewer.classList.remove('interacted');
  hideBar();
+ if(active)viewer.focus({preventScroll:true})
 }
 function wide(){
  if(document.fullscreenElement===viewer)return document.exitFullscreen();
@@ -512,16 +511,11 @@ function wide(){
 }
 document.addEventListener('fullscreenchange',syncFullscreen);
 full.onclick=wide;
-$('present').onclick=()=>{if(loaded){wide();start(0)}};
-viewer.addEventListener('pointermove',e=>{
- if(e.pointerType==='touch'||!viewer.classList.contains('wide'))return;
- if(!viewer.classList.contains('show')){
-  // Ignore a stationary cursor during the fullscreen transition and small hand tremors.
-  pointerOrigin??={x:e.screenX-e.movementX,y:e.screenY-e.movementY};
-  if(Math.hypot(e.screenX-pointerOrigin.x,e.screenY-pointerOrigin.y)<8)return
- }
- revealBar()
-});
+$('present').onclick=()=>{
+ if(!loaded||rec||scheduled)return;
+ jump(0);
+ wide()
+};
 bar.addEventListener('focusin',revealBar);
 bar.addEventListener('pointerdown',()=>{
  if(viewer.classList.contains('wide')){holdingBar=true;revealBar()}
@@ -533,13 +527,20 @@ window.addEventListener('pointerup',releaseBar);
 window.addEventListener('pointercancel',releaseBar);
 window.addEventListener('blur',releaseBar);
 can.onclick=()=>{
- if(viewer.classList.contains('wide')&&(!viewer.classList.contains('show')||ms()-shownAt<.18)){revealBar();return}
- toggle();revealBar()
+ if(!viewer.classList.contains('wide')){toggle();return}
+ if(viewer.classList.contains('show'))hideBar();else revealBar()
 };
 window.addEventListener('keydown',e=>{
+ const presenting=viewer.classList.contains('wide');
  if(e.code==='Escape'&&viewer.classList.contains('expanded')){wide();return}
- if(e.code==='Space'&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();toggle()}
- revealBar()
+ if(e.code==='Space'&&(presenting||!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))){
+  e.preventDefault();
+  if(!e.repeat&&!drag){hideBar();toggle()}
+  return
+ }
+ if(presenting&&e.code==='Tab'&&!viewer.classList.contains('show')){
+  e.preventDefault();revealBar();bar.querySelector('button:not(:disabled)')?.focus({preventScroll:true})
+ }
 });
 $('snap').onclick=()=>{
  if(!loaded)return;
