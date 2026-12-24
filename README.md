@@ -2,7 +2,7 @@
 
 和家人朋友一起从 10 数到 1，等烟花铺满屏幕，拍张新年合影。
 
-**[在线体验](https://diplay.ink/newyear/) · [下载 6 款投屏视频](https://pan.quark.cn/s/a853aa03da03) · [使用许可](./LICENSE)**
+**[在线体验](https://diplay.ink/newyear/) · [直接拿成片](https://pan.quark.cn/s/a853aa03da03) · [使用许可](./LICENSE)**
 
 [![点击体验跨年烟花倒计时](./assets/poster.jpg)](https://diplay.ink/newyear/)
 
