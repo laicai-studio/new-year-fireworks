@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
 const can=$('screen'),ctx=can.getContext('2d',{alpha:false}), assets=JSON.parse($('files').textContent);
 const defaults={count:10,hold:.37,gap:.1,duration:11.6,lead:3.7,pace:'soft',year:2027,mode:'seconds',face:'gold',date:true,customMark:true,title:true,wish:'新年快乐',scale:100,music:100,ticks:100,fx:100,ending:'stay'};
-let cfg={...defaults,...JSON.parse($('preset').textContent)},loaded=false,running=false,pos=0,anchor=0,scheduled=0,modePreview=true,mute=false,rec=null,request=0,ac,buf={},gainNodes={},voices=[],bus,recordBus,wake=null;
+let cfg={...defaults},loaded=false,running=false,pos=0,anchor=0,scheduled=0,modePreview=true,mute=false,rec=null,request=0,ac,buf={},gainNodes={},voices=[],bus,recordBus,wake=null;
 const baseName=()=>cfg.year+'跨年烟花',clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sm=x=>{let a=clamp(x,0,1);return a*a*(3-2*a)},pad=n=>String(n).padStart(2,'0');
 function timecode(t){let k=Math.round(t*10);return pad(Math.floor(k/600))+':'+pad(Math.floor(k/10)%60)+'.'+k%10}
 const numberMode=()=>cfg.mode==='seconds';
@@ -321,7 +321,7 @@ function controls(){
  $('playicon').setAttribute('d',playing?'M6 4H10V20H6Z M14 4H18V20H14Z':'M6 4L20 12L6 20Z');
  $('arm').textContent=scheduled?'取消定时':'按本机时间跨年';
  const locked=!!rec||!!scheduled;
- all('aside input,aside select,#tryTitle,#reset,#save,#steps button,.mini button,#seek,#replay,#present').forEach(v=>v.disabled=locked);
+ all('aside input,aside select,#tryTitle,#reset,#steps button,.mini button,#seek,#replay,#present').forEach(v=>v.disabled=locked);
  $('export').disabled=!!scheduled;$('arm').disabled=!!rec;$('play').disabled=!!rec;
  $('mute').disabled=!!rec;
  if(!locked){$('lead').disabled=!cfg.title;$('scale').disabled=!cfg.title;$('wish').disabled=!cfg.title;$('wishList').disabled=!cfg.title;$('pace').disabled=!cfg.title;$('tryTitle').disabled=!cfg.title&&!cfg.customMark}
@@ -460,12 +460,6 @@ $('snap').onclick=()=>{
  if(clean)draw(pos,true);
  can.toBlob(b=>download(b,baseName()+'-画面.jpg'),'image/jpeg',.975);
  if(clean)draw(pos)
-};
-$('save').onclick=()=>{
- if(!loaded)return;
- const clean=new TextDecoder().decode(bytes('source'));
- const saved=clean.replace('@@'+'PRESET@@',()=>JSON.stringify(cfg).replace(/</g,'\\u003c')).replace('@@'+'FILES@@',()=>$('files').textContent);
- download(new Blob([saved],{type:'text/html;charset=utf-8'}),baseName()+'-放映.html');inform('已生成包含当前设置和素材的离线网页。')
 };
 let chunks=[],cancelled=false;
 function beginRecord(){
