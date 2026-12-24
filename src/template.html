@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>跨年烟花 · 电视投屏</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 28% -25%,#222538,transparent 60%),#0b0e16;color:#f5f3ed;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;min-height:100vh;color-scheme:dark;--gold:#ffcf86;--dim:#a4aabb;--line:#2c303e;--panel:#171b27;--blue:#131722}
+h1,h2,p{margin:0}button,input,select{font:inherit;color:inherit}button,input,select{border:1px solid #373d4c;border-radius:9px;background:#1c2130;min-height:40px}button,select,input[type=range]{cursor:pointer}button{padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:background .15s,border-color .15s}button:hover{background:#2a3142;border-color:#697082}button:disabled{opacity:.46;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}svg{display:block;width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1540px;margin:auto;padding:0 clamp(20px,4vw,70px) 36px}header,.line,.actions,.tools,nav,.option,.mini,footer{display:flex;align-items:center;gap:12px}header,.line,.option,footer{justify-content:space-between}header{height:90px;border-bottom:1px solid var(--line);margin-bottom:28px}h1{letter-spacing:1px;font-size:22px;display:flex;align-items:center;gap:13px}h1 svg{width:37px;height:37px;color:var(--gold);stroke-width:1.35}h1 small{color:var(--dim);font-size:14px;font-weight:400;border-left:1px solid #484c59;padding-left:16px;margin-left:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(314px,350px);gap:24px;align-items:start}
+.left{min-width:0}.viewer{border-radius:15px;background:#060812;overflow:hidden;position:relative;box-shadow:0 12px 45px #0002;aspect-ratio:16/9}
+canvas{width:100%;height:100%;display:block;object-fit:contain;cursor:pointer}.viewer.expanded{width:100vw;height:100vh;background:black;border-radius:0;position:fixed;inset:0;z-index:50}
+.viewer:fullscreen{width:100%;height:100%;border-radius:0;background:black}
+#wideExit{display:none;position:absolute;right:20px;top:20px;background:#12141dd9}.viewer.expanded.show #wideExit{display:flex}
+#loading{position:absolute;inset:0;background:#0c0e18;display:grid;place-items:center;pointer-events:none;color:var(--gold)}[hidden]{display:none!important}
+.playbar{padding:19px 2px 10px}.tools{gap:8px;margin-top:10px}.tools .push{margin-left:auto}.icon{min-width:38px;padding:0;background:transparent;border:0}.time{font:500 14px mono,monospace;letter-spacing:.1px;white-space:nowrap;color:var(--dim)}#now{color:#fff}
+input[type=range]{background:transparent;border:none;min-height:24px;accent-color:var(--gold);margin:0;width:100%;display:block}
+#seek{appearance:none;-webkit-appearance:none;min-height:18px;background:linear-gradient(to right,var(--gold) var(--done,0%),#383f51 var(--done,0%)) left center/100% 4px no-repeat}
+#seek::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px #ffda9b21}#seek::-moz-range-thumb{background:var(--gold);border:none}
+.gold,.gold:hover{background:linear-gradient(120deg,#ffe1ab,#ffc579);border:0;color:#23190f;font-weight:650}.gold:hover{filter:brightness(1.08)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.steps button{background:#151a26;border:1px solid #282f3d;align-items:start;flex-direction:column;gap:1px;text-align:left;padding:12px 15px;white-space:normal}.steps button.active,.steps button:hover{color:var(--gold);border-color:#786141;background:#272329}.steps span{font:500 12px/1.7 ui-monospace,monospace;color:var(--dim)}
+#visual .option{min-height:40px}#tryTitle{color:var(--gold);min-height:36px;margin-top:8px}aside{padding:20px 21px 18px;border:1px solid #303646;background:linear-gradient(140deg,#1b1f2e,#151924);border-radius:16px}
+h2{font-size:18px;letter-spacing:.7px}nav{margin:16px 0;gap:3px;padding:4px;background:#0f121c;border-radius:10px}nav button{color:var(--dim);border:0;min-height:35px;background:transparent;flex:1;font-size:14px}nav .active{background:#2c3141;color:#faf7f3}
+.reset{color:var(--dim);border:0;background:transparent;font-size:13px;padding:0 5px;min-height:28px}.reset svg{width:15px}.panel{min-height:332px}.option{min-height:46px;font-size:14px}.option input[type=number],.option select{padding:0 8px;text-align:center;min-height:34px;background:#111522;border-color:#343a4a}.option input[type=number]{width:82px;font-variant-numeric:tabular-nums}
+.unit{font-size:13px;color:var(--dim);display:inline-flex;align-items:center;gap:6px}.unit input{color:white;font-size:15px}
+.mini{gap:6px;margin:5px 0 12px}.mini button{flex:1;padding:0 5px;font-size:13px;min-height:32px;color:#bcc4d4}.mini .active{color:var(--gold);border-color:#886e4a;background:#322b25}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}.hint,footer,.explain{font-size:13px;line-height:1.65;color:var(--dim)}.hint{margin:9px 0 4px}.explain{margin:14px 0 4px;min-height:22px}.explain strong{color:var(--gold);font-weight:500}
+.textinput{width:100%;padding:0 12px;background:#10131e;margin-bottom:6px}output{color:var(--gold);font-variant-numeric:tabular-nums}
+.full{width:100%;margin-top:12px;min-height:46px}.actions button{font-size:14px}.actions{gap:10px}.actions .gold{padding:0 18px}.actionnote{font-size:12px;color:var(--dim)}input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--gold)}
+footer{margin-top:24px;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap}
+footer a{color:#c2c7d1}.voices label{margin-top:15px}#msg{position:fixed;z-index:80;bottom:28px;left:50%;transform:translateX(-50%);max-width:90vw;padding:12px 20px;border-radius:10px;background:#333846;color:white;text-align:center;box-shadow:0 8px 30px #0005}
+@media(max-width:1000px){.wrap{padding-inline:18px}main{gap:16px;grid-template-columns:minmax(0,1fr) 306px}aside{padding:16px}.steps button{padding:10px;font-size:13px}header{height:76px;margin-bottom:20px}h1 small{display:none}.tools{gap:3px}.time{font-size:12px}}
+@media(max-width:820px){main{display:block}.steps{margin:0 0 16px}.panel{min-height:0}.steps button{padding:8px 10px}h1{font-size:18px;gap:6px}h1 svg{width:27px}.actions button,.actions .gold{font-size:13px;min-height:34px;padding:0 9px}.wrap{padding-inline:12px}header{height:65px;margin-bottom:14px}.playbar{padding-top:10px}.actions{gap:6px}.actions svg{display:none}.tools{margin-top:4px}.tools button{font-size:13px}.steps span{font-size:11px}#play{padding:0 12px}.icon{min-width:32px}.tools .push{margin-left:auto}.viewer{border-radius:11px}.explain{font-size:12px}.steps{gap:5px}}
+@media(max-width:420px){.actions .gold,.actions button{font-size:12px;padding:0 7px}h1{font-size:16px;letter-spacing:0}#play{padding:0 8px}.tools svg{width:17px}.steps button{font-size:12px;padding:8px 6px}.time{font-size:11px}.tools button{gap:4px}.wrap{padding-inline:10px}.actions{gap:4px}}
+#wishList{width:204px;max-width:68%;text-align:left;text-overflow:ellipsis;color:#ffdfa7}
+#wishEditor{margin-top:6px}.wishHelp{font-size:12px;color:var(--dim)}
+#visual .hint{margin-top:10px}#wishList:disabled{color:var(--dim)}
+#visual select{min-width:0}
+</style></head>
+<body>
+<div class="wrap">
+<header><h1><svg viewBox="0 0 40 40"><g id="rays"><path d="M20 12V2 M20 38V28 M12 20H2 M38 20H28 M14 14L9 9 M31 31L26 26 M26 14L33 7 M7 33L14 26"/><circle cx="20" cy="20" r="1"/></g><use href="#rays" transform="rotate(22.5 20 20) translate(5 5) scale(.75)"/></svg>跨年烟花<small>电视投屏</small></h1>
+<div class="actions">
+<button id="save"><svg viewBox="0 0 24 24"><path d="M5 3h11l4 4v13H4V3h1 M8 3v6h8V3M8 20v-7h8v7"/></svg>另存网页</button>
+<button class="gold" id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出视频</button>
+</div></header>
+<main><div class="left">
+<div class="viewer" id="viewer"><canvas width="1920" height="1080" id="screen" aria-label="跨年烟花预览，轻点播放或暂停"></canvas><div id="loading">正在准备夜景和烟花…</div><button id="wideExit">退出全屏</button></div>
+<div class="playbar"><input id="seek" type="range" aria-label="播放进度" min="0" max="22.07" step="0.001" value="0">
+<div class="tools">
+<button class="gold" id="play"><svg viewBox="0 0 24 24"><path id="playicon" fill="currentColor" d="M6 4L20 12L6 20Z"/></svg><span id="playlabel">播放</span></button>
+<button id="replay" class="icon" title="从头播放" aria-label="从头播放"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button>
+<div class="time"><span id="now">00:00</span> / <span id="length"></span></div>
+<button id="snap" class="icon push" aria-label="保存当前画面" title="保存当前画面"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button id="mute" class="icon" title="静音或恢复声音" aria-label="静音或恢复声音"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"/><path id="volicon" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button id="fullscreen" class="icon" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</div></div>
+<div class="steps" id="steps"><button data-step="0">倒计时<span></span></button><button data-step="1">最后 1 秒<span></span></button><button data-step="2">烟花秀<span></span></button><button data-step="3">年份亮相<span></span></button></div>
+<p id="status" class="explain" aria-live="polite"></p>
+</div>
+<aside>
+<div class="line"><h2>放映设置</h2><button id="reset" class="reset"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg>恢复默认</button></div>
+<nav aria-label="放映设置"><button class="active" data-tab="visual" aria-pressed="true">画面</button><button data-tab="timing" aria-pressed="false">时长</button><button data-tab="volume" aria-pressed="false">声音</button></nav>
+<div class="panel" id="visual">
+<label class="option">跨入年份<input type="number" id="year" min="2000" max="2099" step="1"></label>
+<label class="option">倒计时样式<select id="face"><option value="flip">经典翻页</option><option value="gold">香槟金</option></select></label>
+<label class="option">时间显示<select id="mode"><option value="seconds">大数字倒数</option><option value="wall">跨年时刻</option><option value="left">剩余时间</option></select></label>
+<label class="option">显示日期<input id="date" type="checkbox"></label>
+<label class="option">显示片尾年份和祝福<input id="title" type="checkbox"></label>
+<label class="option">年份入场速度<select id="pace"><option value="original">原速 · 0.62 秒</option><option value="soft">舒缓 · 0.95 秒</option><option value="slow">慢速 · 1.2 秒</option></select></label>
+<label class="option" for="wishList">新年寄语
+<select id="wishList">
+@@WISH_OPTIONS@@
+<option value="custom">自定义寄语…</option>
+<option value="off">不显示寄语</option>
+</select></label>
+<div id="wishEditor" hidden>
+<input id="wish" class="textinput" aria-label="自定义寄语" maxlength="32" placeholder="写下你的新年寄语" autocomplete="off">
+<div class="line wishHelp"><span>留空即可隐藏</span><output id="wishCount" for="wish">0 / 32</output></div>
+</div>
+<label class="option">年份大小<output id="scaleout"></output></label>
+<input id="scale" aria-label="年份大小" type="range" min="65" max="110">
+<label class="option">片尾右下角淡标识<input type="checkbox" id="customMark"></label>
+<button class="full" id="tryTitle">预览片尾动画</button>
+<p class="hint">较长的寄语会自动分行。片尾时间较短时，入场动画会自动加快。</p>
+</div>
+<div class="panel" id="timing" hidden>
+<label class="option">倒计时模式<select id="modeQuick"><option value="seconds">大数字倒数</option><option value="wall">跨年时钟</option><option value="left">剩余时间时钟</option></select></label>
+<label class="option">倒计时<span class="unit"><input type="number" id="count" min="1" max="600" step="1">秒</span></label>
+<div class="mini"><button data-count="5">5 秒</button><button data-count="10">10 秒</button><button data-count="30">30 秒</button><button data-count="60">60 秒</button></div>
+<hr>
+<div id="timingZero" hidden>
+<label class="option">归零停留（含淡出）<span class="unit"><input id="hold" type="number" min="0.2" max="5" step="0.01">秒</span></label>
+<label class="option">归零消失后等候<span class="unit"><input id="gap" type="number" min="0.07" max="5" step="0.01">秒</span></label>
+</div>
+<label class="option">烟花秀时长<span class="unit"><input id="duration" type="number" min="8" max="20" step="0.1">秒</span></label>
+<label class="option">年份在结束前出现<span class="unit"><input id="lead" type="number" min="1" max="11.6" step="0.1">秒</span></label>
+<p class="hint"><span id="timingHint"></span>调整烟花秀时长会同步改变烟花和配乐的播放速度。</p>
+</div>
+<div id="volume" class="panel voices" hidden>
+<label class="option" for="music">背景音乐<output id="musicout"></output></label><input id="music" type="range" min="0" max="100">
+<label class="option" for="ticks">倒计时钟声<output id="ticksout"></output></label><input id="ticks" type="range" min="0" max="100">
+<label class="option" for="fx">烟花音效<output id="fxout"></output></label><input id="fx" type="range" min="0" max="100">
+<p class="hint">把音量调至 0 可单独关闭一条音轨。长倒计时先播放钟声，最后 10 秒加入音乐。</p>
+</div>
+<hr>
+<label class="option">播放结束<select id="ending"><option value="stay">停在最后一帧</option><option value="loop">自动重播</option></select></label>
+<button class="gold full" id="present"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M10 9l5 3-5 3z"/></svg>从头全屏播放</button>
+<button class="full" id="arm" title="在所选年份的 1 月 1 日零点完成倒计时，请保持页面可见">按本机时间跨年</button>
+</aside></main>
+<footer><span>1920 × 1080　·　16∶9　·　离线可用</span><span>空格键播放或暂停　/　Esc 退出全屏</span></footer>
+</div><div id="msg" role="status" hidden></div>
+<script id="preset" type="application/json">@@PRESET@@</script>
+<script id="files" type="application/json">@@FILES@@</script>
+<script>
+@@JS@@
+</script></body></html>

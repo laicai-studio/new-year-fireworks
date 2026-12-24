@@ -1,0 +1,30 @@
+# Local system and editor files
+.DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/
+.cursor/
+*.swp
+
+# Local configuration and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+.npmrc
+.netrc
+credentials*.json
+secrets*.json
+private/
+
+# Local testing and packaging
+node_modules/
+tmp/
+*.log
+*.zip
+index.html.tmp
